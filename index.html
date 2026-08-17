@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Key Generator</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f4f4f4;
+            font-family: Arial, sans-serif;
+        }
+
+        .box {
+            width: 380px;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 24px;
+        }
+
+        #key {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #f8f8f8;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        button {
+            border: none;
+            border-radius: 6px;
+            padding: 11px 16px;
+            margin: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            background: #222;
+            color: white;
+        }
+
+        button:hover {
+            background: #444;
+        }
+
+        #status {
+            height: 18px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h1>Secret Key Generator</h1>
+
+    <input id="key" type="text" readonly placeholder="Your secret key will appear here">
+
+    <div>
+        <button onclick="generateKey()">Generate Key</button>
+        <button onclick="copyKey()">Copy</button>
+    </div>
+
+    <div id="status"></div>
+</div>
+
+<script>
+    function generateKey() {
+        const bytes = new Uint8Array(32);
+        crypto.getRandomValues(bytes);
+
+        const key = Array.from(bytes)
+            .map(byte => byte.toString(16).padStart(2, "0"))
+            .join("");
+
+        document.getElementById("key").value = key;
+        document.getElementById("status").textContent = "New key generated.";
+    }
+
+    async function copyKey() {
+        const key = document.getElementById("key").value;
+
+        if (!key) {
+            document.getElementById("status").textContent = "Generate a key first.";
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(key);
+            document.getElementById("status").textContent = "Copied!";
+        } catch (error) {
+            document.getElementById("status").textContent = "Could not copy key.";
+        }
+    }
+</script>
+
+</body>
+</html>
